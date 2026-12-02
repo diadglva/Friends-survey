@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Опрос друзей 🎀</title>
+<style>
+  :root{
+    --pink:#ffd9e6;
+    --pink-2:#ffc2d9;
+    --pink-3:#ffa3c6;
+    --pink-4:#ef87b3;
+    --lav:#e6ddff;
+    --mint:#d6f0e6;
+    --cream:#fffaf6;
+    --ink:#7a6273;
+    --ink-soft:#b08fa3;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+
+  body{
+    margin:0;
+    font-family:'Nunito','Segoe UI','Trebuchet MS',system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#fff3f8 0%,#f7f0ff 45%,#eaf7f2 100%);
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    overflow-x:hidden;
+  }
+
+  /* ---------- Фоновые милые штучки ---------- */
+  .bg-decor{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:0;
+  }
+  .d{
+    position:absolute;
+    opacity:.55;
+    user-select:none;
+    animation-name:floaty;
+    animation-timing-function:ease-in-out;
+    animation-iteration-count:infinite;
+    filter:drop-shadow(0 6px 10px rgba(220,170,200,.35));
+  }
+  @keyframes floaty{
+    0%,100%{ transform:translateY(0) rotate(-6deg); }
+    50%{ transform:translateY(-16px) rotate(6deg); }
+  }
+
+  /* ---------- Сцена и книга ---------- */
+  .scene{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .book{
+    position:relative;
+    width:min(88vw,420px);
+    height:min(82vh,560px);
+    perspective:1800px;
+    perspective-origin:50% 50%;
+  }
+
+  .page{
+    position:absolute;
+    inset:0;
+    transform-origin:left center;
+    transform-style:preserve-3d;
+    transform:rotateY(0deg);
+    transition:transform .8s cubic-bezier(.42,.05,.25,1);
+    pointer-events:none;
+    will-change:transform;
+  }
+  .page.is-active{ pointer-events:auto; }
+  .page.flipped{ transform:rotateY(-180deg); }
+
+  .face{
+    position:absolute;
+    inset:0;
+    border-radius:24px;
+    overflow:hidden;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    box-shadow:0 18px 42px -14px rgba(190,140,170,.55),
+               inset 0 0 0 1px rgba(255,255,255,.95);
+  }
+
+  .front{
+    background:radial-gradient(120% 100% at 50% 0%, #ffffff 0%, #fffaf6 55%, #fff4f9 100%);
+  }
+
+  .back{
+    transform:rotateY(180deg);
+    background-color:#fff1f7;
+    background-image:
+      radial-gradient(#ffd9e6 2.2px, transparent 2.4px),
+      radial-gradient(#e6ddff 2.2px, transparent 2.4px);
+    background-size:26px 26px, 26px 26px;
+    background-position:0 0, 13px 13px;
+  }
+
+  /* ---------- Содержимое страницы ---------- */
+  .page-inner{
+    position:relative;
+    height:100%;
+    padding:24px 22px 22px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    overflow:hidden;
+  }
+
+  /* ---------- Кнопки ---------- */
+  .btn{
+    font-family:inherit;
+    font-size:16px;
+    font-weight:800;
+    border:none;
+    cursor:pointer;
+    border-radius:999px;
+    padding:12px 24px;
+    transition:transform .15s ease, box-shadow .15s ease;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{ transform:translateY(3px); }
+
+  .btn-primary{
+    color:#fff;
+    background:linear-gradient(180deg,#ffc2d9,#ffa3c6);
+    box-shadow:0 5px 0 #ef87b3, 0 12px 22px -8px rgba(239,135,179,.85);
+  }
+  .btn-primary:active{
+    box-shadow:0 2px 0 #ef87b3, 0 6px 12px -8px rgba(239,135,179,.8);
+  }
+
+  .btn-ghost{
+    color:#b98aa2;
+    background:#fff;
+    box-shadow:0 5px 0 #ffe3ee, 0 10px 18px -10px rgba(200,150,180,.8);
+  }
+  .btn-ghost:active{ box-shadow:0 2px 0 #ffe3ee; }
+
+  /* ---------- Обложка ---------- */
+  .page-inner.cover{
+    justify-content:center;
+    gap:12px;
+  }
+  .cover-bow{
+    animation:bob 3.6s ease-in-out infinite;
+  }
+  .bow{
+    width:70px;
+    height:auto;
+    display:block;
+    filter:drop-shadow(0 6px 10px rgba(245,163,196,.45));
+  }
+  .title{
+    margin:0;
+    font-size:clamp(30px,9vw,42px);
+    line-height:1.05;
+    font-weight:900;
+    color:#e07fa9;
+    letter-spacing:.01em;
+    text-shadow:0 3px 0 #ffe1ec, 0 8px 18px rgba(230,140,180,.35);
+  }
+  .subtitle{
+    margin:0;
+    font-size:14px;
+    line-height:1.5;
+    color:var(--ink-soft);
+    font-weight:600;
+  }
+  .critters{
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap:2px;
+    margin:4px 0 6px;
+  }
+  .critters .critter{ width:64px; height:64px; }
+  .critters .critter:nth-child(2){ width:84px; height:84px; }
+  .critters .critter:nth-child(3){ animation-delay:-1.2s; }
+  .critters .critter:nth-child(1){ animation-delay:-.6s; }
+
+  .btn-start{
+    font-size:19px;
+    padding:14px 50px;
+    margin-top:6px;
+  }
+
+  /* ---------- Страница вопроса ---------- */
+  .progress{
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.1em;
+    color:var(--ink-soft);
+    background:#fff;
+    border:2px solid #ffe3ee;
+    border-radius:999px;
+    padding:4px 15px;
+    flex-shrink:0;
+  }
+
+  .q-body{
+    flex:1;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    min-height:0;
+  }
+
+  .critter{
+    width:94px;
+    height:94px;
+    display:block;
+    filter:drop-shadow(0 8px 12px rgba(240,160,195,.3));
+    animation:bob 3.2s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-7px); }
+  }
+
+  .question{
+    margin:0;
+    font-size:clamp(17px,5vw,22px);
+    line-height:1.28;
+    font-weight:900;
+    color:#8a6379;
+    max-width:300px;
+  }
+
+  .answer{
+    width:100%;
+    max-width:300px;
+    padding:13px 18px;
+    border-radius:16px;
+    border:2px solid #ffd3e3;
+    background:#fff;
+    font-family:inherit;
+    font-size:16px;
+    font-weight:600;
+    color:var(--ink);
+    outline:none;
+    text-align:center;
+    transition:border-color .2s, box-shadow .2s;
+    resize:none;
+  }
+  .answer::placeholder{ color:#d9b9c9; font-weight:600; }
+  .answer:focus{
+    border-color:var(--pink-3);
+    box-shadow:0 0 0 4px #ffe9f2;
+  }
+
+  .nav{
+    display:flex;
+    gap:10px;
+    width:100%;
+    justify-content:center;
+    padding-top:8px;
+    flex-shrink:0;
+  }
+  .nav .btn{ flex:1; max-width:140px; padding:12px 10px; }
+
+  /* ---------- Финальная страница ---------- */
+  .page-inner.final{
+    padding:0;
+    background:linear-gradient(180deg,#fff2f8 0%,#ffe7f2 55%,#f2e9ff 100%);
+  }
+  .hearts{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:1;
+  }
+  .hearts span{
+    position:absolute;
+    bottom:-60px;
+    animation-name:rise;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+    will-change:transform,opacity;
+  }
+  @keyframes rise{
+    0%{ transform:translateY(0) rotate(0deg) scale(.85); opacity:0; }
+    12%{ opacity:.95; }
+    85%{ opacity:.7; }
+    100%{ transform:translateY(-640px) rotate(35deg) scale(1.15); opacity:0; }
+  }
+
+  .final-content{
+    position:relative;
+    z-index:2;
+    height:100%;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    padding:26px 22px;
+    text-align:center;
+  }
+  .final-content .critter{
+    width:110px;
+    height:110px;
+  }
+  .thanks{
+    margin:0;
+    font-size:clamp(19px,5.4vw,25px);
+    line-height:1.35;
+    font-weight:900;
+    color:#e07fa9;
+    text-shadow:0 2px 0 #fff, 0 8px 18px rgba(230,140,180,.25);
+  }
+  .thanks .small{
+    display:block;
+    margin-top:8px;
+    font-size:14px;
+    font-weight:700;
+    color:#b98aa2;
+    text-shadow:none;
+  }
+  .final-content .bow{ width:56px; }
+
+  /* ---------- Мелкие экраны ---------- */
+  @media (max-height:720px){
+    .page-inner{ padding:16px 18px; }
+    .critter{ width:72px; height:72px; }
+    .final-content .critter{ width:86px; height:86px; }
+    .question{ font-size:17px; }
+    .answer{ padding:11px 15px; }
+    .title{ font-size:clamp(26px,7.5vw,34px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-decor" aria-hidden="true"></div>
+
+<div class="scene">
+  <div class="book" id="book"></div>
+</div>
+
+<script>
+/* =========================================================
+   МИЛЫЕ SVG-ЗВЕРЯТА
+   ========================================================= */
+const SVG_BUNNY = `
+<svg class="critter" viewBox="0 0 120 120" aria-hidden="true">
+  <ellipse cx="42" cy="32" rx="11" ry="26" fill="#ffe6f0" stroke="#f2bad0" stroke-width="3" transform="rotate(-12 42 32)"/>
+  <ellipse cx="78" cy="32" rx="11" ry="26" fill="#ffe6f0" stroke="#f2bad0" stroke-width="3" transform="rotate(12 78 32)"/>
+  <ellipse cx="42" cy="34" rx="4.5" ry="15" fill="#ffc6dc" transform="rotate(-12 42 34)"/>
+  <ellipse cx="78" cy="34" rx="4.5" ry="15" fill="#ffc6dc" transform="rotate(12 78 34)"/>
+  <circle cx="60" cy="76" r="34" fill="#fff7fb" stroke="#f2bad0" stroke-width="3"/>
+  <circle cx="48" cy="72" r="4.6" fill="#8a6b7d"/>
+  <circle cx="72" cy="72" r="4.6" fill="#8a6b7d"/>
+  <circle cx="49.6" cy="70.2" r="1.6" fill="#ffffff"/>
+  <circle cx="73.6" cy="70.2" r="1.6" fill="#ffffff"/>
+  <ellipse cx="37" cy="84" rx="7" ry="4.5" fill="#ffc9dd" opacity=".9"/>
+  <ellipse cx="83" cy="84" rx="7" ry="4.5" fill="#ffc9dd" opacity=".9"/>
+  <path d="M60 80 l-4.5 4.5 h9 z" fill="#f39ab9"/>
+  <path d="M60 85 q-5.5 6 -10.5 1.2" fill="none" stroke="#f39ab9" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M60 85 q5.5 6 10.5 1.2" fill="none" stroke="#f39ab9" stroke-width="2.4" stroke-linecap="round"/>
+</svg>`;
+
+const SVG_BEAR = `
+<svg class="critter" viewBox="0 0 120 120" aria-hidden="true">
+  <circle cx="30" cy="34" r="16" fill="#f8e0ca" stroke="#e2bd9e" stroke-width="3"/>
+  <circle cx="90" cy="34" r="16" fill="#f8e0ca" stroke="#e2bd9e" stroke-width="3"/>
+  <circle cx="30" cy="34" r="7" fill="#ffd8c8"/>
+  <circle cx="90" cy="34" r="7" fill="#ffd8c8"/>
+  <circle cx="60" cy="72" r="36" fill="#fdf1e5" stroke="#e2bd9e" stroke-width="3"/>
+  <circle cx="47" cy="68" r="4.6" fill="#8a6b7d"/>
+  <circle cx="73" cy="68" r="4.6" fill="#8a6b7d"/>
+  <circle cx="48.6" cy="66.2" r="1.6" fill="#ffffff"/>
+  <circle cx="74.6" cy="66.2" r="1.6" fill="#ffffff"/>
+  <ellipse cx="36" cy="80" rx="7" ry="4.5" fill="#ffc8bb" opacity=".85"/>
+  <ellipse cx="84" cy="80" rx="7" ry="4.5" fill="#ffc8bb" opacity=".85"/>
+  <ellipse cx="60" cy="82" rx="11" ry="8" fill="#f5cdb4"/>
+  <ellipse cx="60" cy="79" rx="5" ry="3.4" fill="#8a6b7d"/>
+  <path d="M60 82.5 v4.5 M60 87 q-6.5 4.5 -11 -1 M60 87 q6.5 4.5 11 -1"
+        fill="none" stroke="#8a6b7d" stroke-width="2.2" stroke-linecap="round"/>
+</svg>`;
+
+const SVG_BOW = `
+<svg class="bow" viewBox="0 0 100 70" aria-hidden="true">
+  <path d="M50 35 C32 10 8 10 8 35 C8 60 32 60 50 35 Z"
+        fill="#ffc6dc" stroke="#f5a3c4" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M50 35 C68 10 92 10 92 35 C92 60 68 60 50 35 Z"
+        fill="#ffc6dc" stroke="#f5a3c4" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="50" cy="35" r="10" fill="#ffaecb" stroke="#f5a3c4" stroke-width="2.5"/>
+</svg>`;
+
+/* =========================================================
+   ВОПРОСЫ
+   ========================================================= */
+const QUESTIONS = [
+  { q:'Как тебя зовут?',                          ph:'Твоё имя…',                     type:'text',     pet:'bunny' },
+  { q:'Когда твой день рождения?',                ph:'Например, 14 марта',            type:'text',     pet:'bear'  },
+  { q:'Какой у тебя рост?',                       ph:'Например, 165 см',              type:'text',     pet:'bunny' },
+  { q:'Твоё любимое животное?',                   ph:'Кошечка, зайчик, лисичка…',     type:'text',     pet:'bear'  },
+  { q:'Твой любимый цвет?',                       ph:'Розовый, лавандовый…',          type:'text',     pet:'bunny' },
+  { q:'О чём ты мечтаешь?',                       ph:'Расскажи о своей мечте…',       type:'textarea', pet:'bear'  },
+  { q:'Твой самый близкий друг или подруга?',     ph:'Имя…',                          type:'text',     pet:'bunny' },
+  { q:'Кого ты любишь?',                          ph:'Маму, папу, котика…',           type:'text',     pet:'bear'  },
+  { q:'Твоя любимая сладость?',                   ph:'Мармеладки, зефир…',            type:'text',     pet:'bunny' }
+];
+
+/* =========================================================
+   СБОРКА КНИГИ
+   ========================================================= */
+const book = document.getElementById('book');
+const pageEls = [];
+
+function addPage(html, cls){
+  const p = document.createElement('div');
+  p.className = 'page';
+  p.innerHTML =
+    '<div class="face front"><div class="page-inner ' + (cls || '') + '">' + html + '</div></div>' +
+    '<div class="face back"></div>';
+  book.appendChild(p);
+  pageEls.push(p);
+  return p;
+}
+
+/* ---------- Обложка ---------- */
+function coverHTML(){
+  return `
+    <div class="cover-bow">${SVG_BOW}</div>
+    <h1 class="title">Опрос друзей</h1>
+    <p class="subtitle">Расскажи немного о себе —<br>это будет милое приключение 💕</p>
+    <div class="critters">${SVG_BUNNY}${SVG_BEAR}${SVG_BUNNY}</div>
+    <button class="btn btn-primary btn-start" data-act="next">Старт</button>
+  `;
+}
+
+/* ---------- Страница вопроса ---------- */
+function questionHTML(item, num){
+  const pet = item.pet === 'bear' ? SVG_BEAR : SVG_BUNNY;
+  const field = item.type === 'textarea'
+    ? `<textarea class="answer" rows="3" placeholder="${item.ph}"></textarea>`
+    : `<input class="answer" type="text" placeholder="${item.ph}" autocomplete="off">`;
+  const btnLabel = num === QUESTIONS.length ? 'Финиш' : 'Далее';
+
+  return `
+    <div class="progress">${num} / ${QUESTIONS.length}</div>
+    <div class="q-body">
+      <div class="critter-wrap">${pet}</div>
+      <h2 class="question">${item.q}</h2>
+      ${field}
+    </div>
+    <div class="nav">
+      <button class="btn btn-ghost" data-act="prev">Назад</button>
+      <button class="btn btn-primary" data-act="next">${btnLabel}</button>
+    </div>
+  `;
+}
+
+/* ---------- Финальная страница ---------- */
+function heartsHTML(){
+  const chars = ['💖','💗','💕','💞','💝','🌸','🩷'];
+  let out = '';
+  for (let i = 0; i < 20; i++){
+    const left  = (Math.random() * 100).toFixed(2);
+    const size  = (14 + Math.random() * 22).toFixed(0);
+    const dur   = (6 + Math.random() * 6).toFixed(2);
+    const delay = (-Math.random() * 10).toFixed(2);
+    const ch    = chars[Math.floor(Math.random() * chars.length)];
+    out += `<span style="left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s">${ch}</span>`;
+  }
+  return out;
+}
+
+function finalHTML(){
+  return `
+    <div class="hearts">${heartsHTML()}</div>
+    <div class="final-content">
+      ${SVG_BUNNY}
+      <h2 class="thanks">
+        Спасибо тебе за участие,<br>мой дорогой друг
+        <span class="small">Ты самый лучший 💕</span>
+      </h2>
+      ${SVG_BOW}
+      <button class="btn btn-primary" data-act="restart">Пройти заново</button>
+    </div>
+  `;
+}
+
+/* ---------- Собираем все страницы ---------- */
+addPage(coverHTML(), 'cover');
+QUESTIONS.forEach((item, i) => addPage(questionHTML(item, i + 1), 'qpage'));
+addPage(finalHTML(), 'final');
+
+const totalPages = pageEls.length;
+pageEls.forEach((p, i) => { p.style.zIndex = String(totalPages - i); });
+
+/* =========================================================
+   ПЕРЕЛИСТЫВАНИЕ
+   ========================================================= */
+let current = 0;
+let busy = false;
+
+function setActive(){
+  pageEls.forEach((p, i) => p.classList.toggle('is-active', i === current));
+}
+setActive();
+
+function next(){
+  if (busy || current >= totalPages - 1) return;
+  busy = true;
+  pageEls[current].classList.add('flipped');   // страница улетает влево
+  current++;
+  setActive();
+  setTimeout(() => { busy = false; }, 560);
+}
+
+function prev(){
+  if (busy || current <= 0) return;
+  busy = true;
+  current--;
+  pageEls[current].classList.remove('flipped'); // страница возвращается справа
+  setActive();
+  setTimeout(() => { busy = false; }, 560);
+}
+
+function restart(){
+  pageEls.forEach(p => { p.style.transition = 'none'; });
+  pageEls.forEach(p => { p.classList.remove('flipped'); });
+  current = 0;
+  setActive();
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      pageEls.forEach(p => { p.style.transition = ''; });
+    });
+  });
+}
+
+/* ---------- Клики ---------- */
+book.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  if (act === 'next')         next();
+  else if (act === 'prev')    prev();
+  else if (act === 'restart') restart();
+});
+
+/* ---------- Enter = далее ---------- */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+  e.preventDefault();
+  next();
+});
+
+/* =========================================================
+   ФОНОВЫЙ ДЕКОР
+   ========================================================= */
+(function decor(){
+  const wrap = document.querySelector('.bg-decor');
+  const emojis = ['🎀','🌸','☁️','🧸','🐰','💗','⭐','🍓','🌷','🐻','🫧','🍰'];
+  for (let i = 0; i < 15; i++){
+    const s = document.createElement('span');
+    s.className = 'd';
+    s.textContent = emojis[i % emojis.length];
+    s.style.left = (Math.random() * 94).toFixed(2) + 'vw';
+    s.style.top  = (Math.random() * 90).toFixed(2) + 'vh';
+    s.style.fontSize = (16 + Math.random() * 22).toFixed(0) + 'px';
+    s.style.animationDuration = (6 + Math.random() * 5).toFixed(2) + 's';
+    s.style.animationDelay = (-Math.random() * 8).toFixed(2) + 's';
+    wrap.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>
